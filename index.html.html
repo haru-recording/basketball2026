@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>전설의 리틀 농구단 🏀 관람 기록</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e4e0d8;
+    --text: #1a1814;
+    --text2: #6b6560;
+    --text3: #9e9890;
+    --accent: #e85c1a;
+    --accent-light: #fdf0ea;
+    --accent-border: #f5c4a6;
+    --green: #2a7a4b;
+    --green-light: #eaf5ef;
+    --green-border: #a8d9bc;
+    --blue: #1a5fa8;
+    --blue-light: #eaf0fb;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .title-block h1 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .title-block p {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .total-pill {
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: none;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .content { padding: 12px 14px; }
+
+  /* LOG TAB */
+  .month-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 16px 0 6px;
+  }
+  .month-label:first-child { margin-top: 4px; }
+  .show-list { display: flex; flex-direction: column; gap: 3px; }
+  .show-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .show-row:active { transform: scale(0.98); }
+  .show-row.checked {
+    background: var(--green-light);
+    border-color: var(--green-border);
+  }
+  .check-circle {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .show-row.checked .check-circle {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-icon {
+    width: 10px; height: 7px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .show-row.checked .check-icon { opacity: 1; }
+  .show-info { flex: 1; min-width: 0; }
+  .show-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .show-row.checked .show-date { color: var(--green); }
+  .time-badge {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .show-cast {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* STATS TAB */
+  .stats-total {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stats-total-num {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stats-total-label { font-size: 13px; color: var(--text2); }
+  .char-section { margin-bottom: 18px; }
+  .char-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    padding-left: 2px;
+  }
+  .actor-rows { display: flex; flex-direction: column; gap: 3px; }
+  .actor-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .actor-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .actor-bar-wrap { flex: 2; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .actor-bar { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+  .actor-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* COMBO TAB */
+  .char-filter-label { font-size: 12px; color: var(--text3); margin-bottom: 7px; }
+  .char-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .char-pill {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .char-pill.sel {
+    background: var(--blue-light);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .combo-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .combo-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .combo-table th {
+    background: var(--surface2);
+    padding: 7px 8px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text3);
+    font-size: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .combo-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .combo-table tr:last-child td { border-bottom: none; }
+  .combo-table tr:hover td { background: var(--surface2); }
+  .cnt-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-light);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm);
+    min-width: 26px;
+    height: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 0 4px;
+  }
+  .no-data {
+    text-align: center;
+    padding: 28px;
+    color: var(--text3);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="title-block">
+      <h1>🏀 전설의 리틀 농구단</h1>
+      <p>2026.3.10 – 5.25 관람 기록</p>
+    </div>
+    <div class="total-pill" id="total-pill">0회</div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('log')">회차 기록</button>
+    <button class="tab" onclick="switchTab('stats')">통계</button>
+    <button class="tab" onclick="switchTab('combo')">조합</button>
+  </div>
+</div>
+
+<div class="content">
+  <div id="tab-log" class="section active"></div>
+  <div id="tab-stats" class="section"></div>
+  <div id="tab-combo" class="section"></div>
+</div>
+
+<script>
+const SHOWS = [
+  {id:"250310",date:"3/10(화)",time:"20:00",cast:{종우:"김대현",수현:"임진섭",상태:"신창주",승우:"신윤철",다인:"권정수",지훈:"정찬호"}},
+  {id:"250311",date:"3/11(수)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"김승용",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250312",date:"3/12(목)",time:"20:00",cast:{종우:"안재영",수현:"송유택",상태:"박대원",승우:"조현우",다인:"김민강",지훈:"김현기"}},
+  {id:"250313",date:"3/13(금)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"김효성",승우:"신윤철",다인:"권정수",지훈:"정찬호"}},
+  {id:"250314a",date:"3/14(토)",time:"15:00",cast:{종우:"박재윤",수현:"조성태",상태:"신창주",승우:"조현우",다인:"김민강",지훈:"김승현"}},
+  {id:"250314b",date:"3/14(토)",time:"19:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"곽민수",다인:"장두환",지훈:"김현기"}},
+  {id:"250315a",date:"3/15(일)",time:"14:00",cast:{종우:"김대현",수현:"송유택",상태:"김승용",승우:"구준모",다인:"권정수",지훈:"정찬호"}},
+  {id:"250315b",date:"3/15(일)",time:"18:00",cast:{종우:"안재영",수현:"김현진",상태:"박대원",승우:"구준모",다인:"김민강",지훈:"김승현"}},
+  {id:"250317",date:"3/17(화)",time:"20:00",cast:{종우:"안재영",수현:"임진섭",상태:"김승용",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250318",date:"3/18(수)",time:"20:00",cast:{종우:"김대현",수현:"김현진",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"김현기"}},
+  {id:"250319",date:"3/19(목)",time:"20:00",cast:{종우:"박재윤",수현:"조성태",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"김승현"}},
+  {id:"250320",date:"3/20(금)",time:"20:00",cast:{종우:"김대현",수현:"송유택",상태:"김효성",승우:"조현우",다인:"장두환",지훈:"김현기"}},
+  {id:"250321a",date:"3/21(토)",time:"15:00",cast:{종우:"안재영",수현:"김현진",상태:"김승용",승우:"조현우",다인:"김민강",지훈:"김승현"}},
+  {id:"250321b",date:"3/21(토)",time:"19:00",cast:{종우:"박재윤",수현:"조성태",상태:"김승용",승우:"신윤철",다인:"김민강",지훈:"김승현"}},
+  {id:"250322a",date:"3/22(일)",time:"14:00",cast:{종우:"김대현",수현:"임진섭",상태:"신창주",승우:"구준모",다인:"장두환",지훈:"김현기"}},
+  {id:"250322b",date:"3/22(일)",time:"18:00",cast:{종우:"박재윤",수현:"조성태",상태:"김효성",승우:"구준모",다인:"권정수",지훈:"김현기"}},
+  {id:"250324",date:"3/24(화)",time:"20:00",cast:{종우:"김대현",수현:"김현진",상태:"신창주",승우:"신윤철",다인:"김민강",지훈:"정찬호"}},
+  {id:"250325",date:"3/25(수)",time:"20:00",cast:{종우:"안재영",수현:"조성태",상태:"김승용",승우:"곽민수",다인:"권정수",지훈:"정찬호"}},
+  {id:"250326",date:"3/26(목)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"김승용",승우:"조현우",다인:"장두환",지훈:"김현기"}},
+  {id:"250327",date:"3/27(금)",time:"20:00",cast:{종우:"안재영",수현:"송유택",상태:"박대원",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250328a",date:"3/28(토)",time:"15:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"조현우",다인:"김민강",지훈:"김현기"}},
+  {id:"250328b",date:"3/28(토)",time:"19:00",cast:{종우:"박재윤",수현:"김현진",상태:"신창주",승우:"조현우",다인:"장두환",지훈:"김현기"}},
+  {id:"250329a",date:"3/29(일)",time:"14:00",cast:{종우:"김대현",수현:"송유택",상태:"김승용",승우:"신윤철",다인:"권정수",지훈:"김승현"}},
+  {id:"250329b",date:"3/29(일)",time:"18:00",cast:{종우:"안재영",수현:"조성태",상태:"김승용",승우:"신윤철",다인:"권정수",지훈:"김승현"}},
+  {id:"250331",date:"3/31(화)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"김현기"}},
+  {id:"250401",date:"4/1(수)",time:"20:00",cast:{종우:"안재영",수현:"김현진",상태:"김승용",승우:"신윤철",다인:"장두환",지훈:"정찬호"}},
+  {id:"250402",date:"4/2(목)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"김승용",승우:"조현우",다인:"권정수",지훈:"김승현"}},
+  {id:"250403",date:"4/3(금)",time:"20:00",cast:{종우:"안재영",수현:"임진섭",상태:"김효성",승우:"곽민수",다인:"김민강",지훈:"김승현"}},
+  {id:"250404a",date:"4/4(토)",time:"15:00",cast:{종우:"안재영",수현:"송유택",상태:"김승용",승우:"신윤철",다인:"장두환",지훈:"정찬호"}},
+  {id:"250404b",date:"4/4(토)",time:"19:00",cast:{종우:"김대현",수현:"임진섭",상태:"김승용",승우:"신윤철",다인:"장두환",지훈:"김현기"}},
+  {id:"250405a",date:"4/5(일)",time:"14:00",cast:{종우:"안재영",수현:"조성태",상태:"김효성",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250405b",date:"4/5(일)",time:"18:00",cast:{종우:"김대현",수현:"조성태",상태:"신창주",승우:"곽민수",다인:"김민강",지훈:"정찬호"}},
+  {id:"250407",date:"4/7(화)",time:"20:00",cast:{종우:"안재영",수현:"김현진",상태:"신창주",승우:"조현우",다인:"권정수",지훈:"김현기"}},
+  {id:"250408",date:"4/8(수)",time:"20:00",cast:{종우:"김대현",수현:"임진섭",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"김승현"}},
+  {id:"250409",date:"4/9(목)",time:"20:00",cast:{종우:"안재영",수현:"조성태",상태:"김승용",승우:"신윤철",다인:"장두환",지훈:"정찬호"}},
+  {id:"250410",date:"4/10(금)",time:"20:00",cast:{종우:"박재윤",수현:"송유택",상태:"김승용",승우:"조현우",다인:"권정수",지훈:"김현기"}},
+  {id:"250411a",date:"4/11(토)",time:"15:00",cast:{종우:"김대현",수현:"조성태",상태:"김효성",승우:"신윤철",다인:"김민강",지훈:"김승현"}},
+  {id:"250411b",date:"4/11(토)",time:"19:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"조현우",다인:"김민강",지훈:"김현기"}},
+  {id:"250412a",date:"4/12(일)",time:"14:00",cast:{종우:"김대현",수현:"조성태",상태:"신창주",승우:"곽민수",다인:"권정수",지훈:"정찬호"}},
+  {id:"250412b",date:"4/12(일)",time:"18:00",cast:{종우:"안재영",수현:"김현진",상태:"신창주",승우:"곽민수",다인:"장두환",지훈:"정찬호"}},
+  {id:"250414",date:"4/14(화)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"박대원",승우:"신윤철",다인:"장두환",지훈:"김현기"}},
+  {id:"250415",date:"4/15(수)",time:"20:00",cast:{종우:"안재영",수현:"김현진",상태:"김효성",승우:"조현우",다인:"김민강",지훈:"정찬호"}},
+  {id:"250416",date:"4/16(목)",time:"20:00",cast:{종우:"박재윤",수현:"임진섭",상태:"박대원",승우:"곽민수",다인:"권정수",지훈:"김승현"}},
+  {id:"250417",date:"4/17(금)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"박대원",승우:"조현우",다인:"장두환",지훈:"정찬호"}},
+  {id:"250418a",date:"4/18(토)",time:"15:00",cast:{종우:"안재영",수현:"조성태",상태:"김효성",승우:"신윤철",다인:"김민강",지훈:"김승현"}},
+  {id:"250418b",date:"4/18(토)",time:"19:00",cast:{종우:"안재영",수현:"송유택",상태:"김효성",승우:"신윤철",다인:"김민강",지훈:"김승현"}},
+  {id:"250419a",date:"4/19(일)",time:"14:00",cast:{종우:"김대현",수현:"임진섭",상태:"신창주",승우:"곽민수",다인:"권정수",지훈:"정찬호"}},
+  {id:"250419b",date:"4/19(일)",time:"18:00",cast:{종우:"김대현",수현:"김현진",상태:"신창주",승우:"조현우",다인:"권정수",지훈:"김현기"}},
+  {id:"250421",date:"4/21(화)",time:"20:00",cast:{종우:"안재영",수현:"조성태",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"정찬호"}},
+  {id:"250422",date:"4/22(수)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"정찬호"}},
+  {id:"250423",date:"4/23(목)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"박대원",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250424",date:"4/24(금)",time:"20:00",cast:{종우:"안재영",수현:"송유택",상태:"박대원",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250425a",date:"4/25(토)",time:"15:00",cast:{종우:"박재윤",수현:"김현진",상태:"김효성",승우:"조현우",다인:"권정수",지훈:"김현기"}},
+  {id:"250425b",date:"4/25(토)",time:"19:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"곽민수",다인:"김민강",지훈:"김현기"}},
+  {id:"250426a",date:"4/26(일)",time:"14:00",cast:{종우:"안재영",수현:"조성태",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"김승현"}},
+  {id:"250426b",date:"4/26(일)",time:"18:00",cast:{종우:"김대현",수현:"송유택",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"김승현"}},
+  {id:"250429",date:"4/29(수)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"신창주",승우:"신윤철",다인:"권정수",지훈:"김현기"}},
+  {id:"250430",date:"4/30(목)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"김승현"}},
+  {id:"250501a",date:"5/1(금)",time:"14:00",cast:{종우:"안재영",수현:"임진섭",상태:"김효성",승우:"조현우",다인:"장두환",지훈:"정찬호"}},
+  {id:"250501b",date:"5/1(금)",time:"18:00",cast:{종우:"박재윤",수현:"김현진",상태:"박대원",승우:"조현우",다인:"권정수",지훈:"김승현"}},
+  {id:"250502a",date:"5/2(토)",time:"15:00",cast:{종우:"김대현",수현:"송유택",상태:"신창주",승우:"곽민수",다인:"김민강",지훈:"김현기"}},
+  {id:"250502b",date:"5/2(토)",time:"19:00",cast:{종우:"안재영",수현:"조성태",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"김현기"}},
+  {id:"250503a",date:"5/3(일)",time:"14:00",cast:{종우:"김대현",수현:"김현진",상태:"김효성",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250503b",date:"5/3(일)",time:"18:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"조현우",다인:"김민강",지훈:"김현기"}},
+  {id:"250505a",date:"5/5(화)",time:"14:00",cast:{종우:"김대현",수현:"임진섭",상태:"신창주",승우:"곽민수",다인:"김민강",지훈:"정찬호"}},
+  {id:"250505b",date:"5/5(화)",time:"18:00",cast:{종우:"박재윤",수현:"김현진",상태:"신창주",승우:"곽민수",다인:"김민강",지훈:"정찬호"}},
+  {id:"250506",date:"5/6(수)",time:"19:00",cast:{종우:"박재윤",수현:"조성태",상태:"박대원",승우:"조현우",다인:"장두환",지훈:"김현기"}},
+  {id:"250507",date:"5/7(목)",time:"20:00",cast:{종우:"안재영",수현:"김현진",상태:"신창주",승우:"신윤철",다인:"장두환",지훈:"김승현"}},
+  {id:"250508",date:"5/8(금)",time:"20:00",cast:{종우:"김대현",수현:"조성태",상태:"신창주",승우:"조현우",다인:"김민강",지훈:"정찬호"}},
+  {id:"250509a",date:"5/9(토)",time:"15:00",cast:{종우:"박재윤",수현:"임진섭",상태:"김효성",승우:"신윤철",다인:"권정수",지훈:"김승현"}},
+  {id:"250509b",date:"5/9(토)",time:"19:00",cast:{종우:"안재영",수현:"송유택",상태:"김효성",승우:"신윤철",다인:"권정수",지훈:"김승현"}},
+  {id:"250510a",date:"5/10(일)",time:"14:00",cast:{종우:"김대현",수현:"조성태",상태:"김효성",승우:"조현우",다인:"장두환",지훈:"김현기"}},
+  {id:"250510b",date:"5/10(일)",time:"18:00",cast:{종우:"김대현",수현:"조성태",상태:"김효성",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250512",date:"5/12(화)",time:"20:00",cast:{종우:"안재영",수현:"조성태",상태:"신창주",승우:"신윤철",다인:"권정수",지훈:"김현기"}},
+  {id:"250513",date:"5/13(수)",time:"20:00",cast:{종우:"박재윤",수현:"김현진",상태:"박대원",승우:"조현우",다인:"김민강",지훈:"김승현"}},
+  {id:"250514",date:"5/14(목)",time:"20:00",cast:{종우:"안재영",수현:"조성태",상태:"신창주",승우:"곽민수",다인:"권정수",지훈:"김승현"}},
+  {id:"250515",date:"5/15(금)",time:"20:00",cast:{종우:"김대현",수현:"임진섭",상태:"박대원",승우:"조현우",다인:"장두환",지훈:"정찬호"}},
+  {id:"250516a",date:"5/16(토)",time:"15:00",cast:{종우:"안재영",수현:"임진섭",상태:"김효성",승우:"곽민수",다인:"권정수",지훈:"김승현"}},
+  {id:"250516b",date:"5/16(토)",time:"19:00",cast:{종우:"안재영",수현:"김현진",상태:"박대원",승우:"신윤철",다인:"김민강",지훈:"김현기"}},
+  {id:"250517a",date:"5/17(일)",time:"14:00",cast:{종우:"김대현",수현:"조성태",상태:"신창주",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250517b",date:"5/17(일)",time:"18:00",cast:{종우:"박재윤",수현:"송유택",상태:"신창주",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250519",date:"5/19(화)",time:"20:00",cast:{종우:"안재영",수현:"김현진",상태:"박대원",승우:"신윤철",다인:"권정수",지훈:"정찬호"}},
+  {id:"250520",date:"5/20(수)",time:"20:00",cast:{종우:"박재윤",수현:"조성태",상태:"신창주",승우:"곽민수",다인:"장두환",지훈:"김승현"}},
+  {id:"250521",date:"5/21(목)",time:"20:00",cast:{종우:"김대현",수현:"송유택",상태:"박대원",승우:"신윤철",다인:"김민강",지훈:"김현기"}},
+  {id:"250522",date:"5/22(금)",time:"20:00",cast:{종우:"안재영",수현:"임진섭",상태:"박대원",승우:"조현우",다인:"권정수",지훈:"정찬호"}},
+  {id:"250523a",date:"5/23(토)",time:"15:00",cast:{종우:"박재윤",수현:"조성태",상태:"김효성",승우:"곽민수",다인:"장두환",지훈:"김현기"}},
+  {id:"250523b",date:"5/23(토)",time:"19:00",cast:{종우:"박재윤",수현:"김현진",상태:"신창주",승우:"곽민수",다인:"김민강",지훈:"김현기"}},
+  {id:"250524a",date:"5/24(일)",time:"14:00",cast:{종우:"김대현",수현:"임진섭",상태:"신창주",승우:"조현우",다인:"장두환",지훈:"정찬호"}},
+  {id:"250524b",date:"5/24(일)",time:"18:00",cast:{종우:"안재영",수현:"조성태",상태:"김효성",승우:"조현우",다인:"장두환",지훈:"정찬호"}},
+  {id:"250525a",date:"5/25(월)",time:"14:00",cast:{종우:"박재윤",수현:"송유택",상태:"신창주",승우:"신윤철",다인:"권정수",지훈:"김현기"}},
+  {id:"250525b",date:"5/25(월)",time:"18:00",cast:{종우:"김대현",수현:"김현진",상태:"박대원",승우:"곽민수",다인:"김민강",지훈:"김승현"}},
+];
+
+const CHARS = ["종우","수현","상태","승우","다인","지훈"];
+const ACTORS = {
+  종우:["박재윤","김대현","안재영"],
+  수현:["김현진","임진섭","조성태","송유택"],
+  상태:["신창주","김효성","박대원","김승용"],
+  승우:["신윤철","조현우","곽민수","구준모"],
+  다인:["권정수","김민강","장두환"],
+  지훈:["김현기","김승현","정찬호"]
+};
+const MONTHS = [
+  {label:"3월", filter: s=>s.id.startsWith("2503")},
+  {label:"4월", filter: s=>s.id.startsWith("2504")},
+  {label:"5월", filter: s=>s.id.startsWith("2505")},
+];
+
+const STORAGE_KEY = "lba_2026_checked";
+let checked = new Set();
+let selectedChars = new Set();
+
+function load() {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    if(v) checked = new Set(JSON.parse(v));
+  } catch(e){}
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])); } catch(e){}
+}
+
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach((b,i)=>{
+    b.classList.toggle("active", ["log","stats","combo"][i]===t);
+  });
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("tab-"+t).classList.add("active");
+  if(t==="stats") renderStats();
+  if(t==="combo") renderCombo();
+}
+
+function toggleShow(id) {
+  checked.has(id) ? checked.delete(id) : checked.add(id);
+  save();
+  const row = document.querySelector(`[data-id="${id}"]`);
+  if(row) row.classList.toggle("checked", checked.has(id));
+  document.getElementById("total-pill").textContent = checked.size + "회";
+}
+
+function renderLog() {
+  let html = "";
+  MONTHS.forEach(m=>{
+    const shows = SHOWS.filter(m.filter);
+    html += `<div class="month-label">${m.label}</div><div class="show-list">`;
+    shows.forEach(s=>{
+      const cast = CHARS.map(c=>s.cast[c]).join(" · ");
+      const isC = checked.has(s.id);
+      html += `<div class="show-row${isC?" checked":""}" data-id="${s.id}" onclick="toggleShow('${s.id}')">
+        <div class="check-circle"><div class="check-icon"></div></div>
+        <div class="show-info">
+          <div class="show-date">${s.date} <span class="time-badge">${s.time}</span></div>
+          <div class="show-cast">${cast}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("tab-log").innerHTML = html;
+}
+
+function renderStats() {
+  const seen = SHOWS.filter(s=>checked.has(s.id));
+  let html = `<div class="stats-total"><span class="stats-total-num">${seen.length}</span><span class="stats-total-label">회 관람했어요</span></div>`;
+  if(seen.length===0){ html+=`<div class="no-data">회차 탭에서 본 공연을 체크해주세요 🏀</div>`; }
+  else {
+    CHARS.forEach(ch=>{
+      const actors = ACTORS[ch];
+      const counts = {};
+      actors.forEach(a=>counts[a]=0);
+      seen.forEach(s=>{ if(s.cast[ch] in counts) counts[s.cast[ch]]++; });
+      const max = Math.max(...Object.values(counts), 1);
+      html += `<div class="char-section"><div class="char-title">${ch}</div><div class="actor-rows">`;
+      actors.forEach(a=>{
+        const pct = Math.round(counts[a]/max*100);
+        html += `<div class="actor-row">
+          <span class="actor-name">${a}</span>
+          <div class="actor-bar-wrap"><div class="actor-bar" style="width:${pct}%"></div></div>
+          <span class="actor-count">${counts[a]}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+  }
+  document.getElementById("tab-stats").innerHTML = html;
+}
+
+function renderCombo() {
+  const filterChars = selectedChars.size > 0 ? [...selectedChars] : CHARS;
+  const seen = SHOWS.filter(s=>checked.has(s.id));
+
+  let pillHtml = `<div class="char-filter-label">캐릭터 선택 (전체 또는 2개 이상)</div><div class="char-pills">`;
+  CHARS.forEach(ch=>{
+    pillHtml += `<button class="char-pill${selectedChars.has(ch)?" sel":""}" onclick="toggleChar('${ch}')">${ch}</button>`;
+  });
+  pillHtml += `</div>`;
+
+  let tableHtml = "";
+  if(seen.length === 0) {
+    tableHtml = `<div class="no-data">회차 탭에서 본 공연을 먼저 체크해주세요 🏀</div>`;
+  } else {
+    const comboMap = {};
+    seen.forEach(s=>{
+      const key = filterChars.map(c=>s.cast[c]).join("|");
+      if(!comboMap[key]) { comboMap[key]={actors:{},count:0}; filterChars.forEach(c=>comboMap[key].actors[c]=s.cast[c]); }
+      comboMap[key].count++;
+    });
+    const combos = Object.values(comboMap).sort((a,b)=>b.count-a.count);
+    tableHtml = `<div class="combo-box"><table class="combo-table"><thead><tr>`;
+    filterChars.forEach(c=>tableHtml+=`<th>${c}</th>`);
+    tableHtml+=`<th style="text-align:right">횟수</th></tr></thead><tbody>`;
+    combos.forEach(combo=>{
+      tableHtml+=`<tr>`;
+      filterChars.forEach(c=>tableHtml+=`<td>${combo.actors[c]}</td>`);
+      tableHtml+=`<td style="text-align:right"><span class="cnt-badge">${combo.count}</span></td></tr>`;
+    });
+    tableHtml+=`</tbody></table></div>`;
+  }
+
+  document.getElementById("tab-combo").innerHTML = pillHtml + tableHtml;
+}
+
+function toggleChar(ch) {
+  selectedChars.has(ch) ? selectedChars.delete(ch) : selectedChars.add(ch);
+  renderCombo();
+}
+
+load();
+renderLog();
+document.getElementById("total-pill").textContent = checked.size + "회";
+</script>
+</body>
+</html>
